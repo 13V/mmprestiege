@@ -11,7 +11,7 @@ const soldVehicleRoute = '/stock/hsv-maloo-2012';
 const SOCIAL_PROFILES = [
   ['Instagram', 'https://www.instagram.com/mmprestigemotors/'],
   ['TikTok', 'https://www.tiktok.com/@mmprestigemotors'],
-  ['Facebook', 'https://www.facebook.com/profile.php?id=100087864877571'],
+  ['Facebook', 'https://www.facebook.com/marketplace/profile/61559313705602/'],
 ];
 const screenshotDir = resolve(process.env.MM_SCREENSHOT_DIR || '.screenshots');
 await mkdir(screenshotDir, { recursive: true });
@@ -117,9 +117,9 @@ try {
     const mapURL = new URL(await maps.getAttribute('href'));
     expect(mapURL.searchParams.get('query')).toMatch(/MM Prestige Motors.*405A Grand Junction Road.*Wingfield.*5013/i);
     await expect(page.locator('body')).not.toContainText(/Impulse|Elizabeth South|0424 566 439|Philip Highway|Barry/);
-    // The only Facebook link is the dealership's own page.
+    // The only Facebook link is the dealership's Marketplace profile.
     for (const href of await page.locator('a[href*="facebook.com"]').evaluateAll(links => links.map(link => link.href))) {
-      expect(href).toBe('https://www.facebook.com/profile.php?id=100087864877571');
+      expect(href).toBe('https://www.facebook.com/marketplace/profile/61559313705602/');
     }
   });
   await check('Black and red theme replaces previous palette preferences', async () => {
