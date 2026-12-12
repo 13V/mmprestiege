@@ -1765,3 +1765,61 @@
   opacity: 0.7;
   cursor: progress;
 }
+
+/* ===== Reviews strip ===== */
+/* The reviews slide across the page as one long strip (a second, hidden copy
+   makes the loop seamless). Hovering, focusing a review, or the hero's pause
+   button stops it; with reduced motion it's a row you swipe or scroll. */
+.mm-reviews .review-marquee {
+  --review-gap: 18px;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.mm-reviews .review-marquee::-webkit-scrollbar {
+  display: none;
+}
+.mm-reviews .review-track {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--review-gap);
+  margin: 0;
+  padding: 0 var(--review-gap) 0 0;
+  list-style: none;
+}
+.mm-reviews .review-track > li {
+  display: flex;
+  width: min(360px, 78vw);
+  scroll-snap-align: start;
+}
+.mm-reviews .review-track .review {
+  width: 100%;
+  min-height: 250px;
+}
+.mm-reviews .review-copy {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mm-reviews .review-marquee {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  }
+  .mm-reviews .review-track {
+    animation: mm-marquee 75s linear infinite;
+  }
+  .mm-reviews .review-copy {
+    display: flex;
+  }
+  .mm-reviews .review-marquee:hover > .review-track,
+  .mm-reviews .review-marquee:focus-within > .review-track,
+  [data-motion-paused] .mm-reviews .review-track {
+    animation-play-state: paused;
+  }
+}
+@media (max-width: 700px) {
+  .mm-reviews .review-track .review {
+    min-height: 230px;
+  }
+}

@@ -241,9 +241,15 @@ try {
     await expect(featuredCards).toHaveCount(4);
     await expect(page.locator('.featured .sold-tag')).toHaveCount(0);
   });
-  await check('Supplied customer reviews link to Google', async () => {
+  await check('Supplied customer reviews slide across the page and link to Google', async () => {
     const reviews = page.locator('#reviews');
-    await expect(reviews.locator('.review')).toHaveCount(3);
+    // Nine reviews, plus a hidden copy that makes the sliding loop seamless.
+    await expect(reviews.locator('.review-track:not(.review-copy) .review')).toHaveCount(9);
+    await expect(reviews.locator('.review-copy')).toHaveAttribute('aria-hidden', 'true');
+    await expect(reviews).not.toContainText('Ahmad');
+    await expect(reviews).toContainText('Craig Hathway');
+    const sliding = await reviews.locator('.review-track').first().evaluate(el => getComputedStyle(el).animationName);
+    expect(sliding).toBe(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'none' : 'mm-marquee');
     await expect(reviews).toContainText('Well done Madi!');
     await expect(reviews).toContainText('Jackson');
     const link = reviews.getByRole('link', { name: /Read our reviews on Google/ });

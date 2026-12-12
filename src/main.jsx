@@ -173,7 +173,7 @@ const REVEAL_TARGETS = [
   ".reference-sell > div",
   ".tour-copy",
   ".tour-strip > li",
-  ".review-grid > .review",
+  ".review-marquee",
   ".contact-copy",
   ".contact-location",
   ".vehicle-about",
@@ -1377,22 +1377,21 @@ function Home({ saved, toggleSaved, onEnquire }) {
             </span>
           </div>
         </div>
-        <div className="review-grid">
-          <Review
-            quote="I honestly couldn’t be happier with the experience. From the first enquiry through to driving away, the whole process was smooth, easy, and completely stress-free."
-            name="Jackson"
-            detail="2016 HSV owner"
-          />
-          <Review
-            quote="Beautiful and unique cars as well as amazing customer service"
-            name="Ahmad Shekib"
-            detail="Google review"
-          />
-          <Review
-            quote="Very happy with the service. Well done Madi! I bought 2017 SS VF Redline Ute very happy. Highly recommend mm prestige motors"
-            name="David"
-            detail="2017 SS VF Redline Ute owner"
-          />
+        <div className="review-marquee">
+          <ul className="review-track" aria-label="Customer reviews from Google">
+            {REVIEWS.map((review) => (
+              <li key={review.name}>
+                <Review {...review} />
+              </li>
+            ))}
+          </ul>
+          <ul className="review-track review-copy" aria-hidden="true">
+            {REVIEWS.map((review) => (
+              <li key={review.name}>
+                <Review {...review} />
+              </li>
+            ))}
+          </ul>
         </div>
         <a
           className="text-link reviews-link"
@@ -1432,6 +1431,49 @@ function Home({ saved, toggleSaved, onEnquire }) {
     </main>
   );
 }
+// Customers' Google reviews, quoted as written. The strip slides across the
+// page (paused on hover, with the film's pause button, or for reduced motion).
+const REVIEWS = [
+  {
+    quote:
+      "Great process, great selection of cars to choose from. Amazing customer service & a very happy husband",
+    name: "Ashley Scott",
+    detail: "Google review",
+  },
+  {
+    quote:
+      "Madi was great to deal with. Very helpful helping me sort out all issues. Well worth the visit if you see something interesting you're looking for. Loving my special edition XR8 Enforcer",
+    name: "Craig Hathway",
+    detail: "XR8 Enforcer owner",
+  },
+  {
+    quote:
+      "I honestly couldn’t be happier with the experience. From the first enquiry through to driving away, the whole process was smooth, easy, and completely stress-free.",
+    name: "Jackson",
+    detail: "2016 HSV owner",
+  },
+  {
+    quote:
+      "Very happy with the service. Well done Madi! I bought 2017 SS VF Redline Ute very happy. Highly recommend mm prestige motors",
+    name: "David",
+    detail: "2017 SS VF Redline Ute owner",
+  },
+  {
+    quote:
+      "It was a Very easy process to buy, and at a good price. Would recommend to other Holden fans.",
+    name: "Abdul Ali",
+    detail: "Google review",
+  },
+  {
+    quote:
+      "Bought an amazing car from madi in one was fully settled and drove home that day, amazing buying experience",
+    name: "russell ferguson",
+    detail: "Google review",
+  },
+  { quote: "Very good fast service, Thany you Madi", name: "Kym Bartlem", detail: "Google review" },
+  { quote: "Best HSV dealer in Adelaide", name: "Hass", detail: "Google review" },
+  { quote: "Nice cars", name: "Nigel Seaton", detail: "Google review" },
+];
 function Review({ quote, name, detail }) {
   return (
     <figure className="review">
