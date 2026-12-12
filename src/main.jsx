@@ -1377,22 +1377,7 @@ function Home({ saved, toggleSaved, onEnquire }) {
             </span>
           </div>
         </div>
-        <div className="review-marquee">
-          <ul className="review-track" aria-label="Customer reviews from Google">
-            {REVIEWS.map((review) => (
-              <li key={review.name}>
-                <Review {...review} />
-              </li>
-            ))}
-          </ul>
-          <ul className="review-track review-copy" aria-hidden="true">
-            {REVIEWS.map((review) => (
-              <li key={review.name}>
-                <Review {...review} />
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ReviewStrip />
         <a
           className="text-link reviews-link"
           href={business.maps}
@@ -1474,6 +1459,70 @@ const REVIEWS = [
   { quote: "Best HSV dealer in Adelaide", name: "Hass", detail: "Google review" },
   { quote: "Nice cars", name: "Nigel Seaton", detail: "Google review" },
 ];
+// On wider screens the reviews slide past as one continuous strip. On phones
+// a moving strip leaves every card half off screen, so they show one at a
+// time instead: swipe through them, or they step on every few seconds.
+const PHONE_REVIEWS = "(max-width: 700px)";
+function ReviewStrip() {
+  const strip = useRef(null);
+  useEffect(() => {
+    const element = strip.current;
+    const phone = window.matchMedia(PHONE_REVIEWS);
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timer = 0;
+    let resume = 0;
+    let visible = false;
+    const advance = () => {
+      if (!phone.matches || calm.matches || !visible || document.hidden) return;
+      if (document.documentElement.hasAttribute("data-motion-paused")) return;
+      const card = element.querySelector(".review-track > li");
+      if (!card) return;
+      const step = card.getBoundingClientRect().width + parseFloat(getComputedStyle(card.parentElement).columnGap || 0);
+      const atEnd = element.scrollLeft + element.clientWidth >= element.scrollWidth - 4;
+      element.scrollTo({ left: atEnd ? 0 : element.scrollLeft + step, behavior: "smooth" });
+    };
+    const start = () => {
+      clearInterval(timer);
+      timer = setInterval(advance, 5000);
+    };
+    // A swipe or tap holds the strip still for a while before it moves on.
+    const hold = () => {
+      clearInterval(timer);
+      clearTimeout(resume);
+      resume = setTimeout(start, 9000);
+    };
+    const observer = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting));
+    observer.observe(element);
+    element.addEventListener("pointerdown", hold);
+    element.addEventListener("touchstart", hold, { passive: true });
+    start();
+    return () => {
+      clearInterval(timer);
+      clearTimeout(resume);
+      observer.disconnect();
+      element.removeEventListener("pointerdown", hold);
+      element.removeEventListener("touchstart", hold);
+    };
+  }, []);
+  return (
+    <div className="review-marquee" ref={strip}>
+      <ul className="review-track" aria-label="Customer reviews from Google">
+        {REVIEWS.map((review) => (
+          <li key={review.name}>
+            <Review {...review} />
+          </li>
+        ))}
+      </ul>
+      <ul className="review-track review-copy" aria-hidden="true">
+        {REVIEWS.map((review) => (
+          <li key={review.name}>
+            <Review {...review} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 function Review({ quote, name, detail }) {
   return (
     <figure className="review">

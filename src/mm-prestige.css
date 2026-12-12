@@ -1818,8 +1818,45 @@
     animation-play-state: paused;
   }
 }
+/* Phones: one review at a time (the next one peeks in), each card only as
+   tall as its words. ReviewStrip in main.jsx steps through them. */
 @media (max-width: 700px) {
+  .mm-reviews .review-marquee {
+    --review-gap: 12px;
+    container-type: inline-size;
+    align-items: flex-start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .mm-reviews .review-track,
+  .mm-reviews .review-marquee:hover > .review-track {
+    align-items: flex-start;
+    padding-right: 0;
+    animation: none;
+  }
+  .mm-reviews .review-copy {
+    display: none !important;
+  }
+  .mm-reviews .review-track > li {
+    width: calc(100cqw - 28px);
+  }
   .mm-reviews .review-track .review {
-    min-height: 230px;
+    min-height: 0;
+    padding: 22px 22px 20px;
+  }
+  .mm-reviews .review-track .review-quote-mark {
+    width: 22px;
+    height: 22px;
+  }
+  .mm-reviews .review-track .review blockquote {
+    flex: none;
+    margin: 12px 0 18px;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .mm-reviews .review-track .review-person {
+    padding-top: 14px;
   }
 }
